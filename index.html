@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Incident Template Generator</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        h1 {
+            color: #1a253c;
+            text-align: center;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 15px;
+            margin-top: 0;
+        }
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        label {
+            font-weight: 600;
+            color: #555;
+        }
+        select {
+            flex-grow: 1;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background-color: #fff;
+        }
+        button {
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+            background-color: #28a745;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        textarea {
+            width: 100%;
+            height: 60vh;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            background-color: #fdfdfd;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Incident Template Generator</h1>
+    <div class="controls">
+        <label for="incidentSelector">Select Incident Type:</label>
+        <select id="incidentSelector" onchange="updateTemplate()">
+            <option value="">-- Please choose an incident --</option>
+            <option value="DLP Email">DLP Email</option>
+            <option value="DLP">DLP (OneDrive/SharePoint)</option>
+            <option value="Suspicious Resource Deployment">Suspicious Resource Deployment</option>
+            <option value="Administrator Role Assignment">Administrator Role Assignment</option>
+            <option value="Removed an entry in Tenant Allow/Block List">Tenant Allow/Block List Removal</option>
+        </select>
+        <button onclick="copyTemplate()">Copy Template</button>
+    </div>
+    <textarea id="templateOutput" placeholder="Your selected template will appear here..."></textarea>
+</div>
+
+<script>
+    const templates = {
+        "DLP Email": `Hi Team,
+
+SOC team has observed "DLP policy ([Enter DLP Policy Name]) matched for email with subject ([Enter Email Subject])"
+
+
+Alert Details:
+Alert ID: [Enter Alert ID]
+Priority: [Enter Priority, e.g., P3]
+Creation time: [Enter Creation Time]
+Sender: [Enter Sender's Email]
+Recipient: [Enter Recipient's Email]
+Sender IP: [Enter Sender IP]
+Email subject: [Enter Email Subject]
+
+
+
+Analysis:
+
+We observed that the user "[Enter Username]" sent an email with the subject "[Enter Email Subject]" on [Enter Date, e.g., May 7, 2025] at [Enter Time, e.g., 1:01 AM], which included the following files:
+[Paste list of files, one per line]
+
+Sensitive Information Detected in [File Type, e.g., PDF]:
+[Paste sensitive info details, e.g., U.S. Bank Account Number – 3 Matches (Confidence: 75)]
+
+Reputation Analysis:
+Sender IP: [Enter Sender IP] – Reputation is [Enter Reputation Status, e.g., clean]
+Receiver Domain: [Enter Receiver Domain]
+Symantec Categorization: [Enter Symantec Category, e.g., Finance]
+VirusTotal: [Enter VirusTotal Status]
+URLVoid: [Enter URLVoid Status]
+
+URL's Observed:
+[Paste any observed URLs or type "None"]
+
+Attachments Observed:
+[Paste attachment details, e.g., File 1: filename.pdf — Size: 3183 KB]`,
+
+        "DLP": `Hi Team,
+
+SOC team has observed "DLP policy ([Enter DLP Policy Name]) matched "
+
+
+Alert Details :
+Alert ID: [Enter Alert ID]
+Priority: [Enter Priority, e.g., P3]
+Creation time: [Enter Creation Time]
+User Prinipal Name : [Enter User Principal Name]
+File Name : [Enter File Name]
+
+Analysis:
+
+We observed that the user "[Enter Username]" on [Enter Date, e.g., May 7, 2025] at [Enter Time, e.g., 1:01 AM], which the following files:
+[Paste list of files, one per line]
+
+Location: [Enter Location, e.g., OneDrive, SharePoint]
+
+Sensitive Information Detected in [File Type, e.g., PDF]:
+[Paste sensitive info details, e.g., U.S. Bank Account Number – 3 Matches (Confidence: 75)]
+
+
+Files:
+[Paste file details, e.g., File 1: filename.pdf — Size: 3183 KB]`,
+        
+        "Suspicious Resource Deployment": `Hi Team, 
+
+SOC team has observed “Suspicious Resource deployment involving one user”. 
+
+Alert Details :
+Alert ID: [Enter Alert ID]
+Start Time: [Enter Start Time, e.g., 2025-05-15, 05:51 AM UTC]
+Resource Group: [Enter Resource Group]
+Caller IP: [Enter Caller IP]
+Caller (User): [Enter Caller's User Principal Name]
+Operation Name: [Enter Operation Name]
+Activity Status: [Enter Activity Status, e.g., Start, Success, Accept]
+Activity Count by IP: [Enter Activity Count]
+Client IP Location: [Enter IP Location]
+ISP: [Enter ISP]
+
+
+Analysis:
+Descripition:
+[Enter a brief description of the activity, e.g., The user performed multiple deployment operations via ARM templates in a short time frame.]
+
+ResourceGroups :[Enter Resource Group Name(s)]
+
+Resourceids :
+[Paste the list of deployment resource IDs]
+
+Resourceids :
+[Paste the list of compute/VM resource IDs]
+
+
+Virtual Network : [Enter Virtual Network details]
+Operating system: [Enter Operating System]
+Private IP address: [Enter Private IP]
+NSG- [Enter NSG Name]
+There are [X] inbound rules ([Y] active)and [Z] outbound rules ([A] active)
+
+Reputation of ip :
+ISP: [Enter ISP] | Location: [Enter Location]
+Abuseipdb: [Enter AbuseIPDB status]
+Virutotal: [Enter VirusTotal status]
+IpVOID: [Enter IPVOID status]
+
+Observation:
+[Enter overall observation summary]`,
+        
+        "Administrator Role Assignment": `Hi Team,
+
+SOC team has observed alert for “Administrator Role Assignment involving multiple users”.
+
+
+Alert Details:
+AlertID: [Enter Alert ID]
+Creation time: [Enter Creation Time]
+ActorIdentity: [Enter Actor's Display Name]
+ActorUserId: [Enter Actor's User ID]
+ActorUserPrincipalName: [Enter Actor's User Principal Name]
+Target Display Name: [Enter Target User(s) Display Name(s)]
+
+
+
+Event Information :
+Target Display Name: [Enter Target User(s) Display Name(s)]
+Target User Principal Name : [Enter Target User(s) Principal Name(s)]
+Target Role Display Name: [Enter Target Role(s), e.g., Global Administrator]
+Category : RoleManagement
+AAD Operation Type: [Enter Operation Type, e.g., Update]
+Operation Name: [Enter Operation Name, e.g., Remove member from role in PIM completed (permanent)]
+Result: [Enter Result Summary, e.g., success (3),Failure (1)]
+
+
+Analysis :
+Description: [Enter a brief description of the activity]
+
+--We have observed [Number] events initiated by the user "[Actor's Display Name]" related to administrator role changes.
+--The event observed was “[Enter Operation Name]”, with the operation type listed as ‘[Enter Operation Type]’, performed between [Start Time] to [End Time].
+
+[Paste the specific action results, e.g., admin_ndhoble (Global Administrator) – Success]
+
+Observation:
+[Enter overall observation summary]`,
+        
+        "Removed an entry in Tenant Allow/Block List": `Hi Team,
+SOC team has observed “Removed an entry in Tenant Allow/Block List”.
+
+Alert Details :
+Alert ID: [Enter Alert ID]
+Priority: [Enter Priority, e.g., P4]
+Creation Time: [Enter Creation Time]
+Activity: TenantAllowBlockListItemRemoved
+
+Analysis:
+Description: A Tenant Allow/Block List entry will be removed. -V1.0.0.0
+Value : [Enter Domain/URL/IP that was removed]
+User : [Enter User who performed the action]
+
+---The domain "[Enter Domain/URL/IP]" was previously allowed in the Tenant Allow/Block List, and now it has been removed from the tenant allow list on [Enter Date, e.g., June 11, 2025], at [Enter Time, e.g., 9:46 AM].
+
+Domain Reputation:
+Reputation of Domain – [Enter Domain/URL/IP]
+VirusTotal: [Enter VirusTotal Status]
+Symantec Categorization: [Enter Symantec Category]
+UrlVoid: [Enter UrlVoid Status]
+
+-- [Enter domain age and any additional information]`,
+    };
+
+    function updateTemplate() {
+        const selector = document.getElementById('incidentSelector');
+        const selectedValue = selector.value;
+        const outputArea = document.getElementById('templateOutput');
+        outputArea.value = templates[selectedValue] || '';
+    }
+
+    function copyTemplate() {
+        const outputArea = document.getElementById('templateOutput');
+        if(outputArea.value) {
+            outputArea.select();
+            document.execCommand('copy');
+            alert('Template copied to clipboard!');
+        }
+    }
+    
+    // Initialize with a blank state
+    updateTemplate();
+</script>
+
+</body>
+</html>
